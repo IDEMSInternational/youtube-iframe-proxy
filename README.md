@@ -26,10 +26,15 @@ Host `index.html` on any static host, then open it like:
 ```html
 <iframe
   src="https://your-domain.com/index.html?v=dQw4w9WgXcQ&autoplay=1&mute=1&fs=1"
-  allow="autoplay; encrypted-media"
+  allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+  allowfullscreen
 ></iframe>
 ```
+
+The player only gets a permission (e.g. the clipboard for its "Copy link" button) if every iframe above it grants it, so the embedding iframe needs the same `allow` list as the iframe in `index.html`, and `allowfullscreen` when using `fs=1`.
 
 ## Deploy
 
 Deploy this repo as static hosting (GitHub Pages, Netlify, Vercel static output, S3, etc.).
+
+`index.html` is a copy of [`iframe-proxy.html`](https://github.com/IDEMSInternational/open-app-builder/blob/master/src/app/shared/components/template/components/youtube/iframe-proxy.html) in open-app-builder. Keep the two files identical: make changes there, then copy the file here. GitHub Pages serves this repo from `main`, so merging redeploys it.
