@@ -18,6 +18,7 @@ Host `index.html` on any static host, then open it like:
 
 - `v` (required): YouTube video ID
 - `fs=1` (optional): enables fullscreen on the iframe
+- `enablejsapi=1` (optional): relays the player's events to the embedding page, see [Player events](#player-events)
 - Other query params are passed through to the YouTube embed URL
 - `playsinline=1` is always forced by the proxy
 
@@ -32,6 +33,22 @@ Host `index.html` on any static host, then open it like:
 ```
 
 The player only gets a permission (e.g. the clipboard for its "Copy link" button) if every iframe above it grants it, so the embedding iframe needs the same `allow` list as the iframe in `index.html`, and `allowfullscreen` when using `fs=1`.
+
+## Player events
+
+With `enablejsapi=1`, the page creates the player with the [YouTube IFrame Player API](https://developers.google.com/youtube/iframe_api_reference) and posts its events to the embedding page with `window.parent.postMessage`. open-app-builder uses them to track how far each user gets through a video (`progress_id` on the `youtube` component). Each message is an object:
+
+```js
+{
+  type: "oab-youtube-proxy",
+  event: "ready" | "stateChange" | "time" | "error",
+  currentTime, duration, playbackRate, // seconds; not sent with "error"
+  state, // "stateChange" only: YouTube player state, e.g. 1 playing, 2 paused, 0 ended
+  code, // "error" only: YouTube error code, e.g. 150
+}
+```
+
+`time` is sent every second while the video plays. The embedding page should check that a message comes from this iframe (`event.source`) and this page's origin (`event.origin`). Without `enablejsapi=1` the page only embeds the video, as before.
 
 ## Deploy
 
